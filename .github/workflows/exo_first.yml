@@ -1,0 +1,31 @@
+name: exo_first
+
+on:
+  push
+
+jobs:
+  build-and-test:
+   runs-on: fedora-latest
+
+   steps:
+   - name: Recuperation du repository
+     uses: actions/checkout@v7
+
+   - name : Steup de Node.js
+     uses: actions/setup-node@v7
+     with:
+        node-versions : "26"
+        cache: 'npm'
+
+   - name : Installation des dependences
+     run: npm ci
+
+   - name: Run des test
+     run: npm test
+
+   - name: Info sur le job plus commentaire
+     if: always()
+     run: |
+      echo " Info du job" >> $GITHUB_STEP_SUMMARY
+          echo "- Statut : ${{ job.status }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Ref du commit : ${{ github.ref }}" >> $GITHUB_STEP_SUMMARY
