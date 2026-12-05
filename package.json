@@ -1,0 +1,20 @@
+{
+  "name": "projet-ci-cd",
+  "version": "1.0.0",
+  "description": "projet pour les exo de ci-cd",
+  "homepage": "https://github.com/marcusWeb04/projet-ci-cd#readme",
+  "bugs": {
+    "url": "https://github.com/marcusWeb04/projet-ci-cd/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/marcusWeb04/projet-ci-cd.git"
+  },
+  "license": "ISC",
+  "author": "Marcus",
+  "type": "commonjs",
+  "main": "test.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  }
+}
