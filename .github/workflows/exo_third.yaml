@@ -1,0 +1,89 @@
+name: exo_trid
+
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environnement deploimen'
+        required: true
+        default: 'staging'
+        type: choice
+        options:
+          - staging
+          - production
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - run: npm run build
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: application
+          path: dist/
+
+  test:
+    needs: build
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        node: ['20', '22']
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: 'npm'
+
+      - run: npm ci
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: application
+          path: dist/
+
+      - run: npm test
+        env:
+          BUILD_PATH: './dist/bundle.js'
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+
+    steps:
+      - name: telechargemeent artefact
+        uses: actions/download-artifact@v7
+        with:
+          name: app
+          path: dist/
+
+      - name: deploiment application
+        run: echo "deploiment de l'app ${{ vars.API_URL }}"
+
+      - name: resumé
+        run: |
+          echo "## Résumé du déploiement" >> $GITHUB_STEP_SUMMARY
+          echo "- **Cible** : ${{ inputs.environment }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **URL** : ${{ vars.API_URL }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Commit** : ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
