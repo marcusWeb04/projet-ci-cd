@@ -1,4 +1,4 @@
-name: exo_second
+name: Artificat
 
 on:
   workflow_dispatch:
