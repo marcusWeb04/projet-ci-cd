@@ -26,10 +26,31 @@ jobs:
       - name: Build project
         run: npm build
 
-      - name: verification du build
+      - name: verification de bundle dans build
         run: |
           if [ ! -f "dist/bundle.js" ]; then
             echo "::error file=build.js,line=1::bundle.js n'est pas présent dans le fichier de build"
             exit 1
           fi
           echo "Build output OK: $(wc -c < dist/bundle.js) bytes"
+      
+      - name: telechargemeent artefact
+        uses : actions/upload-artifact@v7
+        with:
+          name: build
+          path: /dist
+
+      - name: Sommaire
+        if: alaways()
+        run: |
+          echo  Info du job >> $GITHUB_STEP_SUMMARY
+          echo "- Statut : ${{ job.status }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Ref : ${{ github.ref_name }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Commit : ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
+          echo "-*Date : $(date -u +'%Y-%m-%d %H:%M:%S UTC')" >> $GITHUB_STEP_SUMMARY
+          if [ -f "dist/bundle.js" ]; then
+            echo "- Fichier produit : dist/bundle.js" >> $GITHUB_STEP_SUMMARY
+            echo "- Taille : $(wc -c < dist/bundle.js) bytes" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "- fichier dans le build : dist/bundle.js manquant" >> $GITHUB_STEP_SUMMARY
+          fi
