@@ -1,4 +1,4 @@
-name: Artefact
+name: exo_second
 
 on:
   workflow_dispatch:
@@ -22,3 +22,14 @@ jobs:
 
       - name : Installation des dependences
         run: npm ci
+
+      - name: Build project
+        run: npm build
+
+      - name: verification du build
+        run: |
+          if [ ! -f "dist/bundle.js" ]; then
+            echo "::error file=build.js,line=1::bundle.js n'est pas présent dans le fichier de build"
+            exit 1
+          fi
+          echo "Build output OK: $(wc -c < dist/bundle.js) bytes"
