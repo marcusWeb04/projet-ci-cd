@@ -1,11 +1,10 @@
 name: exo_trid
 
-
 on:
   workflow_dispatch:
     inputs:
       environment:
-        description: 'Environnement deploimen'
+        description: 'Environnement de déploiement'
         required: true
         default: 'staging'
         type: choice
@@ -59,7 +58,7 @@ jobs:
 
       - uses: actions/download-artifact@v7
         with:
-          name: app
+          name: application
           path: dist/
 
       - run: npm test
@@ -72,17 +71,14 @@ jobs:
     environment: ${{ inputs.environment }}
 
     steps:
-      - name: telechargemeent artefact
-        uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v7
         with:
-          name: app
+          name: application
           path: dist/
 
-      - name: deploiment application
-        run: echo "deploiment de l'app ${{ vars.API_URL }}"
+      - run: echo "Deploying application to ${{ vars.API_URL }}"
 
-      - name: resumé
-        run: |
+      - run: |
           echo "## Résumé du déploiement" >> $GITHUB_STEP_SUMMARY
           echo "- **Cible** : ${{ inputs.environment }}" >> $GITHUB_STEP_SUMMARY
           echo "- **URL** : ${{ vars.API_URL }}" >> $GITHUB_STEP_SUMMARY
