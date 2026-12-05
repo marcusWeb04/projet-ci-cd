@@ -41,7 +41,7 @@ jobs:
           path: /dist
 
       - name: Sommaire
-        if: alaways()
+        if: always()
         run: |
           echo  Info du job >> $GITHUB_STEP_SUMMARY
           echo "- Statut : ${{ job.status }}" >> $GITHUB_STEP_SUMMARY
